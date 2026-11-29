@@ -230,7 +230,7 @@
 </section>
 
 <main id="app">
-  <div class="topstrip">⚡ <b>全网最快抓码</b> · 每小时一刷 · <b>只留 1 小时内的新码</b> · 假码秒踢 · <b>新码一到立刻提醒</b> · 点一下码就到手</div>
+  <div class="topstrip">⚡ <b>全网最快抓码</b> · 每小时一刷 · <b>只留 3 小时内的新码</b> · 假码秒踢 · <b>新码一到立刻提醒</b> · 点一下码就到手</div>
   <header class="hero">
     <div class="hero-top"><span class="live-pill"><span class="dot"></span>实时巡检中 · 每小时刷新</span><span class="hero-note">X · 微博 · 小红书 · 抖音 · LINUX DO · 微信</span></div>
     <h1>小豆邀请码抓码站</h1>
@@ -248,7 +248,7 @@
 
   <dl class="meta">
     <div><dt>最后更新（数据源）</dt><dd id="lastUpdated">2026-11-24 19:02 北京时间</dd></div>
-    <div><dt>巡检 · 本页刷新</dt><dd>双源数据每小时更新一次<br><small>本页每小时自动拉取一次，只显示 1 小时内发出的码</small></dd></div>
+    <div><dt>巡检 · 本页刷新</dt><dd>双源数据每小时更新一次<br><small>本页每小时自动拉取一次，只显示 3 小时内发出的码</small></dd></div>
     <div><dt>下次刷新</dt><dd><span id="countdown">60 分钟</span> <button type="button" class="btn quiet" id="refreshNow" style="min-height:36px;padding:4px 10px;margin-left:6px">立即刷新</button></dd></div>
     <div><dt>当前收录</dt><dd id="summary">6 个码，其中可能可用 2 个</dd></div>
   </dl>
@@ -271,7 +271,7 @@
 
   <section aria-label="邀请码列表">
     <h2 style="margin-top:8px">邀请码</h2>
-    <p class="hint">本站只收 1 小时内发出的码，超过 1 小时的不显示，每小时更新一次。新码在上，15 分钟内发出的会标「实时新码」并排在最前。小豆邀请码必须是 6 位字母数字、且字母和数字都有，全字母、全数字、5 位、OPENAI / CLOUD 这类英文词本站直接不收录、不显示；3 个字母连在一起、或 3 个数字连在一起的也直接不收；外国品牌名（KFC 这类）、型号词（V50 这类）、协议梗、骂人话（2B、SB、91、78、13、27 这类）一律不收。已用怎么看：豆包没有官方核查接口，原站按原帖回复数推断——回复 0 是可能可用，有回复就是已使用。已使用的码只显示一次，下次更新就踢掉；重复出现的码不再当新码报。点「我试过了」会记在本机，下次更新也踢掉。</p>
+    <p class="hint">本站只收 3 小时内发出的码，超过 3 小时的不显示，每小时更新一次。新码在上，15 分钟内发出的会标「实时新码」并排在最前。小豆邀请码必须是 6 位字母数字、且字母和数字都有，全字母、全数字、5 位、OPENAI / CLOUD 这类英文词本站直接不收录、不显示；3 个字母连在一起、或 3 个数字连在一起的也直接不收；外国品牌名（KFC 这类）、型号词（V50 这类）、协议梗、骂人话（2B、SB、91、78、13、27 这类）一律不收。已用怎么看：豆包没有官方核查接口，原站按原帖回复数推断——回复 0 是可能可用，有回复就是已使用。已使用的码只显示一次，下次更新就踢掉；重复出现的码不再当新码报。点「我试过了」会记在本机，下次更新也踢掉。</p>
 
     <div class="checkbar">
       <input type="text" id="checkInput" placeholder="粘贴一个码，先验格式再用" aria-label="手动检查邀请码格式" maxlength="24" autocomplete="off" spellcheck="false">
@@ -403,8 +403,8 @@ function safeUrl(u){var t=String(u||"");return /^https:\/\//i.test(t)?esc(t):"";
 function ageMin(item){if(!item.postedAtUtc)return null;var t=Date.parse(item.postedAtUtc);if(isNaN(t))return null;return Math.max(0,Math.round((Date.now()-t)/60000));}
 function ageText(item){var m=ageMin(item);if(m===null)return "";if(m<1)return "刚刚";if(m<60)return m+" 分钟前";var h=Math.floor(m/60);if(h<24)return h+" 小时前";return Math.floor(h/24)+" 天前";}
 function isFresh(item){var m=ageMin(item);return m!==null&&m<=15;}
-/* 哥哥 2026-11-29 定：只保留 1 小时内发出的码 */
-var FRESH_WINDOW_MIN = 60;
+/* 哥哥 2026-11-29 定：只保留 3 小时内发出的码（原 1 小时，他改成 3 小时） */
+var FRESH_WINDOW_MIN = 180;
 function isWithinHour(item){var m=ageMin(item);return m!==null&&m<=FRESH_WINDOW_MIN;}
 
 /* 格式检查：小豆邀请码必须是 6 位字母数字，且字母和数字都有。
@@ -453,7 +453,7 @@ function mergeCodes(xCodes){
     var item={code:code,platform:platform||"X",src:c._srcName||"原站",author:c.author,postUrl:c.postUrl,postedAt:c.postedAt,postedAtUtc:c.postedAtUtc,replyCount:c.replyCount,status:c.status,expires:c.expires,officialUrl:c.officialUrl};
     item.check=validateCode(item.code);
     if(!item.check.ok)return; /* 格式不合的直接不编入网站、不显示 */
-    if(!isWithinHour(item))return; /* 超过 1 小时的不编入、不显示 */
+    if(!isWithinHour(item))return; /* 超过 3 小时的不编入、不显示 */
     if(tried[code])return; /* 点过“我试过了”的，下次更新直接踢掉 */
     if(isUsedItem(item)){
       var firstShown=usedShown[code];
@@ -490,7 +490,7 @@ function filtered(){
   var sort=document.getElementById("sortSel").value;
   var out=allCodes.filter(function(it){
     if(!it.check||!it.check.ok)return false; /* 第二道防线：不合规的在这里也直接剔除，绝不进页面 */
-    if(!isWithinHour(it))return false; /* 只留 1 小时内的码，超时的在重渲染时也踢掉 */
+    if(!isWithinHour(it))return false; /* 只留 3 小时内的码，超时的在重渲染时也踢掉 */
     if(platFilter!=="all"&&it.platform!==platFilter)return false;
     if(statusFilter==="tried"){if(!tried[it.code])return false;}
     else if(statusFilter==="used"){if(!isUsedItem(it))return false;}
@@ -559,7 +559,7 @@ function render(){
   renderFilters(); renderSpotlight();
   var rows=filtered();
   var list=document.getElementById("list");
-  if(!rows.length){list.innerHTML='<div class="empty">1 小时内没有新码，或当前筛选下没有符合的码，等下一轮刷新。</div>';return;}
+  if(!rows.length){list.innerHTML='<div class="empty">3 小时内没有新码，或当前筛选下没有符合的码，等下一轮刷新。</div>';return;}
   list.innerHTML=rows.map(function(it){
     var isT=tried[it.code];
     var valid=it.check&&it.check.ok;
