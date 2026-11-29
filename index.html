@@ -232,7 +232,7 @@
 <main id="app">
   <div class="topstrip">⚡ <b>全网最快抓码</b> · 每小时一刷 · <b>只留 3 小时内的新码</b> · 假码秒踢 · <b>新码一到立刻提醒</b> · 点一下码就到手</div>
   <header class="hero">
-    <div class="hero-top"><span class="live-pill"><span class="dot"></span>实时巡检中 · 每小时刷新</span><span class="hero-note">X · 微博 · 小红书 · 抖音 · LINUX DO · 微信</span></div>
+    <div class="hero-top"><span class="live-pill"><span class="dot"></span>实时巡检中 · 每小时刷新</span><span class="hero-note">X · Threads · 微博 · 小红书 · 抖音 · LINUX DO · 微信</span></div>
     <h1>小豆邀请码抓码站</h1>
     <p class="lede">社区收集的豆包小豆邀请码，不只盯 X —— 微博、LINUX DO 等平台的公开分享也一并收录，每个码都标清来源平台和原帖，并先过一遍格式检查：必须是 6 位、字母和数字都有，全字母、全数字、5 位、OPENAI 这类英文词直接不显示。这不是豆包或字节跳动的官方页面。<strong>一码只能用一次，越新越有机会，请尽快尝试。</strong></p>
   </header>
@@ -271,7 +271,7 @@
 
   <section aria-label="邀请码列表">
     <h2 style="margin-top:8px">邀请码</h2>
-    <p class="hint">本站只收 3 小时内发出的码，超过 3 小时的不显示，每小时更新一次。新码在上，15 分钟内发出的会标「实时新码」并排在最前。小豆邀请码必须是 6 位字母数字、且字母和数字都有，全字母、全数字、5 位、OPENAI / CLOUD 这类英文词本站直接不收录、不显示；3 个字母连在一起、或 3 个数字连在一起的也直接不收；外国品牌名（KFC 这类）、型号词（V50 这类）、协议梗、骂人话（2B、SB、91、78、13、27 这类）一律不收。已用怎么看：豆包没有官方核查接口，原站按原帖回复数推断——回复 0 是可能可用，有回复就是已使用。已使用的码只显示一次，下次更新就踢掉；重复出现的码不再当新码报。点「我试过了」会记在本机，下次更新也踢掉。</p>
+    <p class="hint">本站只收 3 小时内发出的码，超过 3 小时的不显示，每小时更新一次。新码在上，15 分钟内发出的会标「实时新码」并排在最前。小豆邀请码必须是 6 位字母数字、且字母和数字都有，全字母、全数字、5 位、OPENAI / CLOUD 这类英文词本站直接不收录、不显示；5 个字母连在一起、或 5 个数字连在一起的才不收；外国品牌名（KFC 这类）、型号词（V50 这类）、协议梗、骂人话（2B、SB、NC、MLGB、250、38、69、91、78、13、27 这类）一律不收。已用怎么看：豆包没有官方核查接口，原站按原帖回复数推断——回复 0 是可能可用，有回复就是已使用。已使用的码只显示一次，下次更新就踢掉；重复出现的码不再当新码报。点「我试过了」会记在本机，下次更新也踢掉。</p>
 
     <div class="checkbar">
       <input type="text" id="checkInput" placeholder="粘贴一个码，先验格式再用" aria-label="手动检查邀请码格式" maxlength="24" autocomplete="off" spellcheck="false">
@@ -316,6 +316,7 @@
     <p class="hint">各平台站内搜索没有统一的公开直达链接，下面给你现成的搜索词，点「复制搜索词」后到对应 App / 网站里粘贴搜索，认准刚刚发出的帖子。</p>
     <div class="platgrid">
       <div class="platcard"><b>X（推特）</b><span>原站的主要来源，更新最快</span><button type="button" class="btn quiet" data-kw="小豆 邀请码">复制搜索词</button></div>
+      <div class="platcard"><b>Threads</b><span>刚有人发新码，搜最新帖</span><button type="button" class="btn quiet" data-kw="小豆 邀请码">复制搜索词</button></div>
       <div class="platcard"><b>微博</b><span>豆包官方微博评论区常有人放码</span><button type="button" class="btn quiet" data-kw="小豆 邀请码">复制搜索词</button></div>
       <div class="platcard"><b>小红书</b><span>搜体验分享帖，码常藏在评论里</span><button type="button" class="btn quiet" data-kw="小豆 邀请码">复制搜索词</button></div>
       <div class="platcard"><b>抖音</b><span>搜小豆体验视频，看最新评论</span><button type="button" class="btn quiet" data-kw="小豆 邀请码">复制搜索词</button></div>
@@ -366,14 +367,16 @@ var STATUS_CLASS = {maybe_available:"ok", maybe_used:"bad", confirmed_used:"bad"
 /* 已用怎么看：豆包没有官方核查接口，原站是按原帖回复数推断的——回复 0 = 可能可用，回复 >0 = 已使用，人工核对过的 = 已使用。
    所以“已使用”是推断，不是 100% 准。显示一次后，下次更新就踢掉。 */
 function isUsedItem(it){return it.status!=="maybe_available"||(it.replyCount!=null&&it.replyCount>0);}
-var PLATFORMS = ["all","X","微博","小红书","抖音","LINUX DO","微信","官方邀请页","其他"];
+var PLATFORMS = ["all","X","Threads","微博","小红书","抖音","LINUX DO","微信","官方邀请页","其他"];
 
-/* 人工补入的多平台码（原站没有）：状态均为已确认被用 */
+/* 人工补入的多平台码（原站没有）：微博 / LINUX DO 的是已确认被用；Threads 的两条是 2026-11-29 实查原帖新找的，可能可用 */
 var EXTRA_CODES = [
   {code:"Q3F82N", platform:"微博", author:"豆包官方微博", postUrl:"https://m.weibo.cn/detail/5368723595591761", postedAt:"时间见原帖", postedAtUtc:null, replyCount:null, status:"confirmed_used"},
   {code:"S23JFN", platform:"微博", author:"豆包官方微博", postUrl:"https://m.weibo.cn/detail/5368723595591761", postedAt:"时间见原帖", postedAtUtc:null, replyCount:null, status:"confirmed_used"},
   {code:"ZFGCSX", platform:"微博", author:"豆包官方微博", postUrl:"https://m.weibo.cn/detail/5368723595591761", postedAt:"时间见原帖", postedAtUtc:null, replyCount:null, status:"confirmed_used"},
-  {code:"SQ9WPU", platform:"LINUX DO", author:"Sgldbhxs", postUrl:"https://linux.do/t/topic/3232250?page=2", postedAt:"2026-11-24 05:37（原帖显示时间）", postedAtUtc:null, replyCount:null, status:"confirmed_used"}
+  {code:"SQ9WPU", platform:"LINUX DO", author:"Sgldbhxs", postUrl:"https://linux.do/t/topic/3232250?page=2", postedAt:"2026-11-24 05:37（原帖显示时间）", postedAtUtc:null, replyCount:null, status:"confirmed_used"},
+  {code:"7JYLE2", platform:"Threads", author:"novwinwin", postUrl:"https://www.threads.com/@novwinwin/post/DgURDPDERwe", postedAt:"2026-11-29 15:13 北京时间", postedAtUtc:"2026-11-29T07:13:06.000Z", replyCount:0, status:"maybe_available"},
+  {code:"3RKFZE", platform:"Threads", author:"t7ristan_", postUrl:"https://www.threads.com/@t7ristan_/post/DgUR0KekabZ", postedAt:"2026-11-29 15:19 北京时间", postedAtUtc:"2026-11-29T07:19:47.000Z", replyCount:0, status:"maybe_available"}
 ];
 
 /* 构建时快照（2026-11-24 19:02 北京时间从原站抓取），实时拉取成功后会被替换 */
@@ -413,9 +416,9 @@ var BAD_WORDS=["OPENAI","CLOUD","DOUBAO","XIAODOU","CHATGPT","CLAUDE","GEMINI","
 var BAD_STEMS=["OPENAI","GOOGLE","NVIDIA","DOUBAO","XIAODOU","CHATGPT","CLAUDE","GEMINI","CLOUD","OPEN","GOOG","NVDA","TESLA","APPLE","META"];
 /* 外国品牌名 + 协议梗：码里出现就踢，哥哥 2026-11-27 定（KFC、V50、2B、SB 这类） */
 var BAD_BRANDS=["KFC","MCD","MCDONALD","BURGER","STARBUCKS","SBUX","COKE","COCA","PEPSI","NIKE","ADIDAS","PUMA","REEBOK","SAMSUNG","SONY","INTEL","AMD","MICROSOFT","MSFT","AMAZON","AMZN","FACEBOOK","FB","INSTAGRAM","INSTA","YOUTUBE","YT","NETFLIX","DISNEY","TWITTER","TIKTOK","SHEIN","TEMU","BMW","BENZ","AUDI","TOYOTA","HONDA","NISSAN","MAZDA","HYUNDAI","KIA","VOLVO","PORSCHE","FERRARI","GUCCI","CHANEL","DIOR","ROLEX","LEGO","IKEA","ZARA","UNIQLO","VIVO","OPPO","XIAOMI","HUAWEI","HONOR","ONEPLUS","REALME","IQOO","REDMI","BAIDU","TENCENT","ALIBABA","TAOBAO","JD","PDD","MEITUAN","BILIBILI","ZHIHU","WEIBO","KUAISHOU","WECHAT","ALIPAY","DOUYIN","DIDI","LG","HP","DELL","LENOVO","ASUS","ACER","MSI","RAZER","LOGITECH","JBL","BOSE","PHILIPS","SIEMENS","NOKIA","MOTOROLA","VISA","MASTERCARD","PAYPAL","EBAY","WALMART","COSTCO","TARGET","SUBWAY","DOMINOS","PIZZA","HUT","BK","VW","UPS","DHL","FEDEX","HTTP","HTTPS","TCP","UDP","DNS","VPN","API","SDK","URL","WWW","FTP","SSH","SSL","TLS","GPU","CPU","WIFI","5G","4G","3G","NFT","BTC","ETH","USDT","DOGE","SOL","WEB3","DEFI","DAO","LLM","AGI","AIGC","GPT","IP","MAC","USB","HDMI","LAN","WAN","YYDS","XSWL","GKD","U1S1","404","502","666","520","1314","233","996","007"];
-var BAD_NUMBER_PAIRS=["91","78","13","27"]; /* 骂人谐音数字：91、78、13、27，含其中任意一对就踢 */
-var BAD_SEQUENCES=["2778","V50"]; /* 2778 = “爱吃几把”的谐音，哥哥 2026-11-24 纠正的；V50 = 型号词，哥哥 2026-11-27 让踢掉，单独再禁一遍 */
-var BAD_INSULTS=["JB","SB","CNM","NMSL","TMD","2B"]; /* 骂人缩写：JB、SB、2B（二逼）等，哥哥 2026-11-27 让踢掉 */
+var BAD_NUMBER_PAIRS=["91","78","13","27","38","69"]; /* 骂人谐音数字：91、78、13、27、38（三八）、69，含其中任意一对就踢 */
+var BAD_SEQUENCES=["2778","V50","250"]; /* 2778 = “爱吃几把”的谐音，哥哥 2026-11-24 纠正的；V50 = 型号词，哥哥 2026-11-27 让踢掉，单独再禁一遍；250 = 二百五，哥哥 2026-11-29 补 */
+var BAD_INSULTS=["JB","SB","CNM","NMSL","TMD","2B","NC","MLGB","QNMLGB","NMB","DSB","TNND","RNM","TMB","NND","WCNM","NMD","SHABI","CAONMA","RINIMA","CAO","FUCK","SHIT","BITCH"]; /* 骂人缩写 / 谐音：JB、SB、2B（二逼）等，哥哥 2026-11-27 让踢掉；2026-11-29 哥哥定：字母有没有骂人意思、各种谐音都要查，补入 NC（脑残）、MLGB、QNMLGB、NMB、DSB、TNND、RNM、TMB、NND、WCNM、NMD、SHABI、CAONMA、RINIMA、CAO（操）、FUCK、SHIT、BITCH */
 function validateCode(raw){
   var code=String(raw==null?"":raw).trim().toUpperCase();
   if(!code)return {ok:false,code:code,reason:"空的，没有内容"};
@@ -424,14 +427,14 @@ function validateCode(raw){
   if(!/^[A-Z0-9]{6}$/.test(code))return {ok:false,code:code,reason:"含字母和数字以外的字符"};
   if(!/[A-Z]/.test(code))return {ok:false,code:code,reason:"全是数字，没有字母"};
   if(!/[0-9]/.test(code))return {ok:false,code:code,reason:"全是字母，没有数字，可能是英文单词（如 OPENAI），不是邀请码"};
-  /* 3 个以上连在一起的也踢：3 个字母连着，或 3 个数字连着 */
+  /* 5 个以上连在一起的才踢：5 个字母连着，或 5 个数字连着（哥哥 2026-11-29 从 3 连放宽到 5 连） */
   var run=1, maxRun=1;
   for(var i=1;i<code.length;i++){
     var sameType=(/[0-9]/.test(code[i])===/[0-9]/.test(code[i-1]));
     run=sameType?run+1:1;
     if(run>maxRun)maxRun=run;
   }
-  if(maxRun>=3)return {ok:false,code:code,reason:"有 "+maxRun+" 个字母或数字连在一起"};
+  if(maxRun>=5)return {ok:false,code:code,reason:"有 "+maxRun+" 个字母或数字连在一起"};
   if(BAD_WORDS.indexOf(code)!==-1)return {ok:false,code:code,reason:"是常见英文词 / 品牌词 / 占位码，不是邀请码"};
   var lettersOnly=code.replace(/[0-9]/g,"");
   if(BAD_WORDS.indexOf(lettersOnly)!==-1)return {ok:false,code:code,reason:"去掉数字后是品牌词 / 英文词，不是邀请码"};
@@ -440,6 +443,7 @@ function validateCode(raw){
   for(var j=0;j<BAD_NUMBER_PAIRS.length;j++){if(code.indexOf(BAD_NUMBER_PAIRS[j])!==-1)return {ok:false,code:code,reason:"含骂人谐音数字 "+BAD_NUMBER_PAIRS[j]};}
   if(code.indexOf("2778")!==-1)return {ok:false,code:code,reason:"含 2778（爱吃几把的谐音）"};
   if(code.indexOf("V50")!==-1)return {ok:false,code:code,reason:"含 V50（型号词，不是邀请码）"};
+  if(code.indexOf("250")!==-1)return {ok:false,code:code,reason:"含 250（二百五）"};
   for(var k=0;k<BAD_INSULTS.length;k++){if(code.indexOf(BAD_INSULTS[k])!==-1)return {ok:false,code:code,reason:"含骂人缩写 "+BAD_INSULTS[k]};}
   return {ok:true,code:code,reason:"格式正确：6 位字母数字，且字母和数字都有"};
 }
