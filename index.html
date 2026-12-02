@@ -400,7 +400,7 @@ var usedShown = lsGet("xiaodou-used-shown-v1"); /* 已使用码第一次显示�
 var seenCodes = lsGet("xiaodou-seen-v1"); /* 见过的码，重复出现不再当新码报、不重复加入 */
 var copiedCode = null;
 var knownAvail = {};
-var countdown = 3600; /* 每小时刷新一次，哥哥 2026-11-29 定 */
+var countdown = 3600; var lastRefreshAt = Date.now(); var REFRESH_MS = 3600 * 1000; /* 每小时刷新一次，哥哥 2026-11-29 定 */
 var audioCtx = null;
 
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -692,7 +692,7 @@ document.querySelectorAll("button[data-kw]").forEach(function(b){b.addEventListe
   if(navigator.clipboard)navigator.clipboard.writeText(kw);
   b.textContent="已复制，去粘贴搜索";setTimeout(function(){b.textContent="复制搜索词";},1600);
 });});
-document.getElementById("refreshNow").addEventListener("click",function(){countdown=3600;loadData().catch(function(){});});
+document.getElementById("refreshNow").addEventListener("click",function(){ var b=this; if(b.disabled)return; var old=b.textContent; b.disabled=true; b.textContent="刷新中…"; lastRefreshAt=Date.now(); countdown=3600; loadData().catch(function(){}).then(function(){ b.disabled=false; b.textContent="已刷新 "+new Date().toTimeString().slice(0,5); setTimeout(function(){ b.textContent=old; },2600); }); });
 
 /* 手动验码：先验格式，再看本站是否已收录 */
 function runCheck(){
@@ -715,7 +715,9 @@ document.getElementById("checkInput").addEventListener("keydown",function(e){if(
 setInterval(function(){
   var cd=document.getElementById("countdown");
   if(!document.getElementById("autoOn").checked){cd.textContent="已暂停";return;}
-  countdown--; if(countdown<=0){countdown=3600;loadData().catch(function(){});}
+  var left=REFRESH_MS-(Date.now()-lastRefreshAt);
+  if(left<=0){lastRefreshAt=Date.now();loadData().catch(function(){});left=REFRESH_MS;}
+  countdown=Math.ceil(left/1000);
   cd.textContent=countdown>90?Math.ceil(countdown/60)+" 分钟":countdown+" 秒";
 },1000);
 /* 每分钟重算“几分钟前 / 实时”标签 */
