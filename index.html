@@ -619,9 +619,17 @@ function copyCode(code){
   else fallback();
   function fallback(){var ta=document.createElement("textarea");ta.value=code;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);done();}
 }
+function fetchT(url,ms){
+  return new Promise(function(resolve,reject){
+    var done=false;
+    var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+    var timer=setTimeout(function(){if(done)return;done=true;if(ctrl){try{ctrl.abort();}catch(e){}}reject(new Error("timeout"));},ms);
+    fetch(url,{cache:"no-store",signal:ctrl?ctrl.signal:undefined}).then(function(r){if(done)return;done=true;clearTimeout(timer);resolve(r);},function(err){if(done)return;done=true;clearTimeout(timer);reject(err);});
+  });
+}
 function loadData(){
   return Promise.all(DATA_URLS.map(function(s){
-    return fetch(s.url+"?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(j){return {src:s.name,j:j};}).catch(function(){return null;});
+    return fetchT(s.url+"?t="+Date.now(),8000).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(j){return {src:s.name,j:j};}).catch(function(){return null;});
   })).then(function(results){
     var merged=[], latest="";
     results.forEach(function(r){
@@ -692,7 +700,7 @@ document.querySelectorAll("button[data-kw]").forEach(function(b){b.addEventListe
   if(navigator.clipboard)navigator.clipboard.writeText(kw);
   b.textContent="已复制，去粘贴搜索";setTimeout(function(){b.textContent="复制搜索词";},1600);
 });});
-document.getElementById("refreshNow").addEventListener("click",function(){ var b=this; if(b.disabled)return; var old=b.textContent; b.disabled=true; b.textContent="刷新中…"; lastRefreshAt=Date.now(); countdown=3600; loadData().catch(function(){}).then(function(){ b.disabled=false; b.textContent="已刷新 "+new Date().toTimeString().slice(0,5); setTimeout(function(){ b.textContent=old; },2600); }); });
+document.getElementById("refreshNow").addEventListener("click",function(){ var b=this; if(b.disabled)return; var old=b.textContent; b.disabled=true; b.textContent="刷新中…"; lastRefreshAt=Date.now(); countdown=3600; var fin=false; function btnDone(ok){ if(fin)return; fin=true; clearTimeout(tm); b.disabled=false; b.textContent=ok?("已刷新 "+new Date().toTimeString().slice(0,5)):"源超时·稍后再试"; setTimeout(function(){ b.textContent=old; },2600); } var tm=setTimeout(function(){btnDone(false);},15000); loadData().then(function(){btnDone(true);},function(){btnDone(false);}); });
 
 /* 手动验码：先验格式，再看本站是否已收录 */
 function runCheck(){
