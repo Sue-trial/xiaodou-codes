@@ -108,6 +108,10 @@
   .srch{font-family:ui-monospace,Menlo,Consolas,monospace;color:#374151;font-size:11.5px;word-break:break-all;flex:1 1 auto}
   .srcst{font-size:11.5px;font-weight:800;color:var(--ok);background:var(--okbg);border-radius:999px;padding:2px 8px;white-space:nowrap}
   .srcst.bad{color:var(--bad);background:var(--badbg)}
+  .srcst.stale{color:var(--warn);background:var(--warnbg)}
+  .srcu{font-size:11.5px;color:var(--muted)}
+  .srcu.stale{color:var(--warn)}
+  .srcnote{margin:7px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
 </style>
 </head>
 <body>
@@ -172,7 +176,17 @@
 
   <section class="srcs">
     <div class="srchd">数据来源<span class="srhint">别人公开托管的抓码页，本站只读，不写、不卖码</span></div>
+    <p class="srcnote">页面每次打开、以及开着的时候每 60 分钟，都会重新拉这几个公开数据源；上游没放新码，这里就不会有新码。「停更」= 这个源超过 12 小时没动过。</p>
     <div id="srcList" class="srclist"></div>
+    <div class="srchd" style="margin-top:16px">其他渠道<span class="srhint">下面这些没法自动拉，得自己过去看</span></div>
+    <div class="srclist">
+      <div class="srcrow"><span class="srcn">接力站</span><a class="srch" href="https://jielidou.xyz/" target="_blank" rel="noopener">jielidou.xyz</a><span class="srcu">发码接龙，要登录</span></div>
+      <div class="srcrow"><span class="srcn">排队站</span><a class="srch" href="https://xiaodou.ybqs.cloud/" target="_blank" rel="noopener">xiaodou.ybqs.cloud</a><span class="srcu">排队领，蓝 V 可直领</span></div>
+      <div class="srcrow"><span class="srcn">论坛</span><a class="srch" href="https://bbs.binmt.cc/" target="_blank" rel="noopener">MT 论坛接龙帖</a><span class="srcu">帖里贴码，量最大</span></div>
+      <div class="srcrow"><span class="srcn">社区</span><a class="srch" href="https://linux.do/" target="_blank" rel="noopener">LINUX DO</a><span class="srcu">搜「小豆」</span></div>
+      <div class="srcrow"><span class="srcn">微博 / X</span><span class="srch">搜「小豆邀请码」并切到最新</span><span class="srcu">一小时好几条</span></div>
+      <div class="srcrow"><span class="srcn">小红书</span><span class="srch">搜「小豆邀请码」</span><span class="srcu">评论区常有人发</span></div>
+    </div>
   </section>
 
   <section class="notes">
@@ -188,10 +202,12 @@
 
 <script>
 var DATA_URLS=[
-  {name:"源A",url:"https://good1uck.github.io/xiaodou-codes/codes.json"},
-  {name:"源B",url:"https://paipiange.github.io/xiaodou-codes/codes.json"},
-  {name:"源C",url:"https://tranger1234.github.io/xiaodou-invite-codes/data.json"},
-  {name:"源D",url:"https://nyboyscn-del.github.io/xiaodou-radar/codes.json"}
+  {name:"源A",url:"https://good1uck.github.io/xiaodou-codes/codes.json",kind:"json"},
+  {name:"源B",url:"https://paipiange.github.io/xiaodou-codes/codes.json",kind:"json"},
+  {name:"源C",url:"https://tranger1234.github.io/xiaodou-invite-codes/data.json",kind:"json"},
+  {name:"源D",url:"https://nyboyscn-del.github.io/xiaodou-radar/codes.json",kind:"json"},
+  {name:"源E",url:"https://douxiaozhu.app/",kind:"html"},
+  {name:"源F",url:"https://qiangsi.github.io/xiaodou-codes/data/codes.json",kind:"json"}
 ];
 var srcStateText="";
 var SRC_INFO=[];
@@ -419,11 +435,26 @@ function cardHtml(it){
     +'<div class="card-actions"><button type="button" class="btn line accent" data-claim="'+esc(it.code)+'">领取</button><button type="button" class="btn line" data-copy="'+esc(it.code)+'">'+(copiedCode===it.code?"已复制 ✓":"复制")+'</button>'
     +'<button type="button" class="btn line" data-tried="'+esc(it.code)+'">'+(isT?"撤销":"我已试过")+'</button></div></article>';
 }
+function srcAgo(m){
+  if(m==null)return "";
+  if(m<1)return "刚刚";
+  if(m<60)return m+" 分钟前";
+  if(m<1440)return Math.round(m/60)+" 小时前";
+  return Math.round(m/1440)+" 天前";
+}
+function srcAgoBare(m){
+  if(m==null)return "";
+  if(m<60)return m+" 分钟";
+  if(m<1440)return Math.round(m/60)+" 小时";
+  return Math.round(m/1440)+" 天";
+}
 function renderSources(){
   var box=document.getElementById("srcList");if(!box)return;
   if(!SRC_INFO.length){box.innerHTML='<div class="srcrow"><span class="srcn">暂未连上源</span></div>';return;}
   box.innerHTML=SRC_INFO.map(function(s){
-    return '<div class="srcrow"><span class="srcn">'+esc(s.name)+'</span><span class="srch">'+esc(s.host)+'</span><span class="srcst'+(s.ok?"":" bad")+'">'+(s.ok?("在线 · "+s.total+" 条"):"连不上")+'</span></div>';
+    var stale=(s.age!=null&&s.age>720);
+    var txt=!s.ok?"连不上":(s.age==null?("共 "+s.total+" 条"):((stale?"已 "+srcAgoBare(s.age)+" 没更新":"更新于 "+srcAgo(s.age))+" · 共 "+s.total+" 条"));
+    return '<div class="srcrow"><span class="srcn">'+esc(s.name)+'</span><span class="srch">'+esc(s.host)+'</span><span class="srcu'+(stale?" stale":"")+'">'+esc(txt)+'</span><span class="srcst'+(s.ok?(stale?" stale":""):" bad")+'">'+(s.ok?(stale?"停更":"在更新"):"失联")+'</span></div>';
   }).join("");
 }
 function render(){
@@ -491,26 +522,62 @@ function fetchT(url,ms){
   });
 }
 function markFail(){ if(!allCodes.length){ var el=document.getElementById("summary"); if(el)el.textContent="数据源没连上 · 稍后自动重试"; } }
+/* 源E 的数据内嵌在页面里的 application/json 块（id=codes-data）
+   字段：code / postedAt / expiresAt / status(unknown|used|available) / source */
+function parseDxz(html){
+  var m=String(html||"").match(/<script\s+id="codes-data"[^>]*>([\s\S]*?)<\/script>/i);
+  if(!m)return null;
+  try{return JSON.parse(m[1]);}catch(e){return null;}
+}
+function isoBJT(iso){
+  var t=new Date(iso);if(isNaN(t.getTime()))return "";
+  var b=new Date(t.getTime()+8*3600*1000);
+  return b.toISOString().slice(0,16).replace("T"," ");
+}
 function loadData(){
   return Promise.all(DATA_URLS.map(function(s){
-    return fetchT(s.url+"?t="+Date.now(),8000).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(j){return {src:s.name,j:j};}).catch(function(){return null;});
+    return fetchT(s.url+"?t="+Date.now(),9000).then(function(r){
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      if(s.kind==="html")return r.text().then(function(t){return {src:s.name,j:parseDxz(t)};});
+      return r.json().then(function(j){return {src:s.name,j:j};});
+    }).catch(function(){return null;});
   })).then(function(results){
     var merged=[], latest="";
     results.forEach(function(r){
       if(!r||!r.j)return;
       if(r.j.lastUpdated&&r.j.lastUpdated>latest)latest=r.j.lastUpdated;
+      /* 算这个源自己最后动过的时间：文件里的 lastUpdated 和最新一条码的时间，哪个更晚用哪个 */
+      var mxT=0;
+      var luT=r.j.lastUpdated?Date.parse(String(r.j.lastUpdated).replace(/\s*北京时间/,"").replace(/-/g,"/")):NaN;
+      if(!isNaN(luT))mxT=luT;
+      (r.j.codes||[]).forEach(function(c){
+        var t=0;
+        if(c.postedAtUtc)t=Date.parse(c.postedAtUtc);
+        else if(c.foundAt)t=Number(c.foundAt);
+        else if(c.postedAt)t=Date.parse(String(c.postedAt).replace(/\s*北京时间/,"").replace(/-/g,"/"));
+        if(t&&!isNaN(t)&&t>mxT)mxT=t;
+      });
+      r._maxT=mxT||0;
       if(r.src==="源C"){
         /* tranger 的字段不一样：foundAt 是毫秒时间戳，没有回复数和状态，默认按“可能可用”，照样过 validateCode 和 24 小时窗口 */
         (r.j.codes||[]).forEach(function(c){
           var t=new Date(c.foundAt||0);
           merged.push({code:c.code,platform:c.platform,author:c.sourceName,postUrl:c.sourceUrl,postedAt:new Date(t.getTime()+8*3600*1000).toISOString().slice(0,16).replace("T"," ")+" 北京时间",postedAtUtc:t.toISOString(),replyCount:0,status:"maybe_available",_srcName:r.src});
         });
+      }else if(r.src==="源E"){
+        /* 豆小助：每 10 分钟扫一次 X 和公开邀请链接，字段同下，status 有 available / used / unknown */
+        (r.j.codes||[]).forEach(function(c){
+          var t=new Date(c.postedAt);
+          if(isNaN(t.getTime()))return;
+          var plat=(String(c.source||"").indexOf("doubao.com")!==-1)?"官方邀请页":"X";
+          merged.push({code:c.code,platform:plat,postedAt:isoBJT(c.postedAt)+" 北京时间",postedAtUtc:t.toISOString(),replyCount:null,status:(c.status==="used"?"maybe_used":"maybe_available"),expires:(c.expiresAt?isoBJT(c.expiresAt):""),_srcName:r.src});
+        });
       }else{
         (r.j.codes||[]).forEach(function(c){c._srcName=r.src;if(!c.platform)c.platform=(r.src==="源B"?"社区":"X");merged.push(c);});
       }
     });
     srcStateText=results.filter(function(r){return !!(r&&r.j);}).length+" / "+DATA_URLS.length+" 源在线";
-    SRC_INFO=results.map(function(r,i){var u=DATA_URLS[i].url;return {name:DATA_URLS[i].name,host:u.replace(/^https:\/\//,"").split("/")[0],ok:!!(r&&r.j),total:(r&&r.j&&r.j.codes)?r.j.codes.length:0};});
+    SRC_INFO=results.map(function(r,i){var u=DATA_URLS[i].url;var age=(r&&r._maxT)?Math.round((Date.now()-r._maxT)/60000):null;return {name:DATA_URLS[i].name,host:u.replace(/^https:\/\//,"").split("/")[0],ok:!!(r&&r.j),total:(r&&r.j&&r.j.codes)?r.j.codes.length:0,age:age};});
     if(!merged.length)throw new Error("源都没拉到");
     if(latest)lastUpdatedText=latest;
     allCodes=mergeCodes(merged);
