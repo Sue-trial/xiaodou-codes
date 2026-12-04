@@ -112,6 +112,12 @@
   .srcu{font-size:11.5px;color:var(--muted)}
   .srcu.stale{color:var(--warn)}
   .srcnote{margin:7px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+  .rhythm{margin:0 0 14px;background:#fffdf4;border:1px solid #efe4c4;border-radius:var(--r);padding:11px 13px}
+  .rhythm b{display:block;font-size:12.5px;color:#8a6716;margin-bottom:6px}
+  .rhythm p{margin:0;font-size:12px;line-height:1.8;color:#57503f}
+  .rhythm p+p{margin-top:5px}
+  .rhythm .t{display:inline-block;font-weight:800;color:var(--brand);background:var(--soft);border-radius:5px;padding:0 5px;margin:0 1px}
+  .rhythm .dead{display:inline-block;font-weight:800;color:#9ca3af;background:#f3f4f6;border-radius:5px;padding:0 5px;margin:0 1px}
 </style>
 </head>
 <body>
@@ -124,8 +130,15 @@
     <p>本站只是把别人公开分享的邀请码自动汇总在一起，不做审核、不发码。<br>一码只能用一次，先到先得；只留 48 小时内出现的码。</p>
   </header>
 
+  <div class="rhythm">
+    <b>⏰ 什么时候刷，最容易碰到新码</b>
+    <p>把过去一周多各源放码的时刻排了一遍：<span class="t">00:00–01:00</span> 最密，约占三分之一；<span class="t">11:00–12:00</span> 是第二波；16–17 点、21–23 点零零散散；<span class="dead">02:00–07:00</span> 几乎没有，那个点刷也是白刷。</p>
+    <p>所以不用整天守：<span class="t">00:05</span> <span class="t">11:05</span> <span class="t">12:05</span> 各点一次「立即刷新」，16:30 和 21:30 兜个底，其余时间想起来就点一下。</p>
+    <p>「立即刷新」是按你按下那一刻去源站拉的：带时间戳、不走缓存，拿到的是当时源站的内容；按完下方会显示抓取到的时刻和条数，对不上就再点一次。</p>
+  </div>
+
   <div class="stat">
-    <div><span class="k">最后更新</span><span class="v" id="lastUpdated">—</span><span class="k2" id="srcState"></span></div>
+    <div><span class="k">最后更新</span><span class="v" id="lastUpdated">—</span><span class="k2" id="fetchedAt"></span><span class="k2" id="srcState"></span></div>
     <div><span class="k">当前收录</span><span class="v" id="summary">正在拉取…</span></div>
     <div><span class="k">下次刷新</span><span class="v"><span id="countdown">60 分钟</span><button type="button" class="btn sm" id="refreshNow">立即刷新</button></span></div>
     <div><span class="k">自动刷新</span><span class="v"><label style="display:inline-flex;align-items:center;gap:5px;font-weight:600"><input type="checkbox" id="autoOn" checked style="accent-color:#2563eb"> 每 60 分钟一次</label></span></div>
@@ -581,6 +594,8 @@ function loadData(){
     if(!merged.length)throw new Error("源都没拉到");
     if(latest)lastUpdatedText=latest;
     allCodes=mergeCodes(merged);
+    var fed=document.getElementById("fetchedAt");
+    if(fed)fed.textContent="本次抓取 "+new Date().toTimeString().slice(0,8);
     checkNewAvail(); render();
   });
 }
@@ -633,7 +648,25 @@ document.querySelectorAll("button[data-kw]").forEach(function(b){b.addEventListe
   if(navigator.clipboard)navigator.clipboard.writeText(kw);
   b.textContent="已复制，去粘贴搜索";setTimeout(function(){b.textContent="复制搜索词";},1600);
 });});
-document.getElementById("refreshNow").addEventListener("click",function(){ var b=this; if(b.disabled)return; var old=b.textContent; b.disabled=true; b.textContent="刷新中…"; lastRefreshAt=Date.now(); countdown=3600; var fin=false; function btnDone(ok){ if(fin)return; fin=true; clearTimeout(tm); b.disabled=false; b.textContent=ok?("已刷新 "+new Date().toTimeString().slice(0,5)):"源超时·稍后再试"; setTimeout(function(){ b.textContent=old; },2600); } var tm=setTimeout(function(){btnDone(false);},15000); loadData().then(function(){btnDone(true);},function(){btnDone(false);}); });
+document.getElementById("refreshNow").addEventListener("click",function(){
+  var b=this; if(b.disabled)return;
+  var old=b.textContent; b.disabled=true; b.textContent="刷新中…";
+  lastRefreshAt=Date.now(); countdown=3600;
+  var fin=false;
+  function btnDone(ok){
+    if(fin)return; fin=true; clearTimeout(tm);
+    b.disabled=false;
+    b.textContent=ok?("已刷新 "+new Date().toTimeString().slice(0,8)):"源超时·稍后再试";
+    if(ok){
+      var h12=allCodes.filter(function(it){var m=ageMin(it);return m!==null&&m<=720;}).length;
+      var el=document.getElementById("newAlert");
+      if(el){el.innerHTML="<span><strong>"+new Date().toTimeString().slice(0,8)+"</strong> 重新抓取完成 · 共 "+allCodes.length+" 个 · 12 小时内 "+h12+" 个</span>";el.className="show";setTimeout(function(){el.className="";},9000);}
+    }
+    setTimeout(function(){b.textContent=old;},2600);
+  }
+  var tm=setTimeout(function(){btnDone(false);},15000);
+  loadData().then(function(){btnDone(true);},function(){btnDone(false);});
+});
 
 /* 手动验码：先验格式，再看本站是否已收录 */
 function runCheck(){
